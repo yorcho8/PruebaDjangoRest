@@ -1,0 +1,38 @@
+# Entorno virtual
+venv/
+
+
+# Base de datos SQLite
+*.sqlite3
+*.db
+
+# Archivos de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+
+# Archivos de configuración local
+.env
+.local
+*.local
+
+# Archivos de IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de cobertura de pruebas
+.coverage
+htmlcov/
+
+# Archivos de logs
+*.log

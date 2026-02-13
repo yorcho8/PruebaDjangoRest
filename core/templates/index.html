@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba Técnica Certiffy - API Tester</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding-top: 20px; background: #f8f9fa; }
+        .card { margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .card-header { background-color: #007bff; color: white; font-weight: bold; }
+        .btn-action { margin-right: 5px; }
+        pre { background: #f1f1f1; padding: 10px; border-radius: 5px; max-height: 300px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">🧪 Prueba Técnica Certiffy - Django DRF</h1>
+        <p class="text-center">Interfaz para probar la API de Clientes, Órdenes, Remisiones, Ventas y Créditos.</p>
+
+        <div class="row">
+            <div class="col-md-6">
+                <!-- Clientes -->
+                <div class="card">
+                    <div class="card-header">👤 Clientes</div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <input type="text" id="customerName" class="form-control mb-1" placeholder="Nombre">
+                            <input type="email" id="customerEmail" class="form-control mb-1" placeholder="Email (opcional)">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="customerActive" checked>
+                                <label class="form-check-label">Activo</label>
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="createCustomer()">➕ Crear</button>
+                            <button class="btn btn-secondary btn-sm" onclick="listCustomers()">📋 Listar</button>
+                        </div>
+                        <div id="customersResult"></div>
+                    </div>
+                </div>
+
+                <!-- Órdenes -->
+                <div class="card">
+                    <div class="card-header">📦 Órdenes</div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <input type="number" id="orderCustomerId" class="form-control mb-1" placeholder="ID Cliente">
+                            <input type="text" id="orderFolio" class="form-control mb-1" placeholder="Folio">
+                            <button class="btn btn-primary btn-sm" onclick="createOrder()">➕ Crear</button>
+                            <button class="btn btn-secondary btn-sm" onclick="listOrders()">📋 Listar</button>
+                        </div>
+                        <div id="ordersResult"></div>
+                    </div>
+                </div>
+
+                <!-- Remisiones -->
+                <div class="card">
+                    <div class="card-header">📄 Remisiones</div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <input type="number" id="remissionOrderId" class="form-control mb-1" placeholder="ID Orden">
+                            <input type="text" id="remissionFolio" class="form-control mb-1" placeholder="Folio">
+                            <button class="btn btn-primary btn-sm" onclick="createRemission()">➕ Crear</button>
+                            <button class="btn btn-secondary btn-sm" onclick="listRemissions()">📋 Listar</button>
+                        </div>
+                        <div id="remissionsResult"></div>
+                    </div>
+                </div>
+
+                <!-- Ventas -->
+                <div class="card">
+                    <div class="card-header">💰 Ventas</div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <input type="number" id="saleRemissionId" class="form-control mb-1" placeholder="ID Remisión">
+                            <input type="number" step="0.01" id="saleSubtotal" class="form-control mb-1" placeholder="Subtotal">
+                            <input type="number" step="0.01" id="saleTax" class="form-control mb-1" placeholder="Impuesto">
+                            <button class="btn btn-primary btn-sm" onclick="createSale()">➕ Crear</button>
+                            <button class="btn btn-secondary btn-sm" onclick="listSales()">📋 Listar</button>
+                        </div>
+                        <div id="salesResult"></div>
+                    </div>
+                </div>
+
+                <!-- Creditos -->
+                <div class="card">
+                    <div class="card-header">💳 Créditos</div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <input type="number" id="creditRemissionId" class="form-control mb-1" placeholder="ID Remisión">
+                            <input type="number" step="0.01" id="creditAmount" class="form-control mb-1" placeholder="Monto">
+                            <input type="text" id="creditReason" class="form-control mb-1" placeholder="Motivo">
+                            <button class="btn btn-primary btn-sm" onclick="createCredit()">➕ Crear</button>
+                            <button class="btn btn-secondary btn-sm" onclick="listCredits()">📋 Listar</button>
+                        </div>
+                        <div id="creditsResult"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <!-- Acciones de Remisión -->
+                <div class="card">
+                    <div class="card-header">🔧 Acciones de Remisión</div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <input type="number" id="remissionActionId" class="form-control mb-1" placeholder="ID Remisión">
+                            <button class="btn btn-warning btn-sm" onclick="closeRemission()">🔒 Cerrar</button>
+                            <button class="btn btn-info btn-sm" onclick="summaryRemission()">📊 Resumen</button>
+                        </div>
+                        <div id="actionResult"></div>
+                    </div>
+                </div>
+
+                <!-- Reporte Diario -->
+                <div class="card">
+                    <div class="card-header">📅 Reporte Diario de Ventas</div>
+                    <div class="card-body">
+                        <div class="mb-2 row">
+                            <div class="col">
+                                <input type="date" id="reportFrom" class="form-control">
+                            </div>
+                            <div class="col">
+                                <input type="date" id="reportTo" class="form-control">
+                            </div>
+                            <div class="col-auto">
+                                <button class="btn btn-success" onclick="dailyReport()">📈 Consultar</button>
+                            </div>
+                        </div>
+                        <div id="reportResult"></div>
+                    </div>
+                </div>
+
+                <!-- Resultados -->
+                <div class="card">
+                    <div class="card-header">📋 Resultados</div>
+                    <div class="card-body">
+                        <pre id="globalResult">...</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';  
+
+        //  Clientes 
+        function createCustomer() {
+            const name = document.getElementById('customerName').value;
+            const email = document.getElementById('customerEmail').value || null;
+            const is_active = document.getElementById('customerActive').checked;
+            fetch(`${API_BASE}/customers/`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name, email, is_active})
+            })
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        function listCustomers() {
+            fetch(`${API_BASE}/customers/`)
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        // ordenes 
+        function createOrder() {
+            const customer = document.getElementById('orderCustomerId').value;
+            const folio = document.getElementById('orderFolio').value;
+            fetch(`${API_BASE}/orders/`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({customer, folio})
+            })
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        function listOrders() {
+            fetch(`${API_BASE}/orders/`)
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        //  Remisiones 
+        function createRemission() {
+            const order = document.getElementById('remissionOrderId').value;
+            const folio = document.getElementById('remissionFolio').value;
+            fetch(`${API_BASE}/remissions/`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({order, folio})
+            })
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        function listRemissions() {
+            fetch(`${API_BASE}/remissions/`)
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        //  Ventas 
+        function createSale() {
+            const remission = document.getElementById('saleRemissionId').value;
+            const subtotal = document.getElementById('saleSubtotal').value;
+            const tax = document.getElementById('saleTax').value;
+            fetch(`${API_BASE}/sales/`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({remission, subtotal, tax})
+            })
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        function listSales() {
+            fetch(`${API_BASE}/sales/`)
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        //- Créditos 
+        function createCredit() {
+            const remission = document.getElementById('creditRemissionId').value;
+            const amount = document.getElementById('creditAmount').value;
+            const reason = document.getElementById('creditReason').value;
+            fetch(`${API_BASE}/credit-assignments/`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({remission, amount, reason})
+            })
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        function listCredits() {
+            fetch(`${API_BASE}/credit-assignments/`)
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        // Acciones de Remisión 
+        function closeRemission() {
+            const id = document.getElementById('remissionActionId').value;
+            fetch(`${API_BASE}/remissions/${id}/close/`, {method: 'POST'})
+            .then(res => res.json().catch(() => ({status: res.status, text: res.statusText})))
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        function summaryRemission() {
+            const id = document.getElementById('remissionActionId').value;
+            fetch(`${API_BASE}/remissions/${id}/summary/`)
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        // Reporte Diario  de ventas
+        function dailyReport() {
+            const from = document.getElementById('reportFrom').value;
+            const to = document.getElementById('reportTo').value;
+            if (!from || !to) {
+                showResult({error: 'Debe seleccionar fecha desde y hasta'});
+                return;
+            }
+            fetch(`${API_BASE}/reports/daily-sales/?from=${from}&to=${to}`)
+            .then(res => res.json())
+            .then(data => showResult(data))
+            .catch(err => showResult({error: err.message}));
+        }
+
+        //  Mostrar resultado
+        function showResult(data) {
+            document.getElementById('globalResult').innerText = JSON.stringify(data, null, 2);
+        }
+    </script>
+</body>
+</html>
